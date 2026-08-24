@@ -257,6 +257,52 @@ describe("BookmarkService", () => {
       expect(page2.nextCursor).toBeNull();
     });
 
+    it("paginates through 5+ records across multiple pages with zero overlap until completion", async () => {
+      // 5 bookmarks created chronologically
+      const allBookmarks = [
+        makeBookmark({ id: "b1", title: "Site 1", createdAt: new Date("2024-01-01T00:00:00.000Z") }),
+        makeBookmark({ id: "b2", title: "Site 2", createdAt: new Date("2024-01-02T00:00:00.000Z") }),
+        makeBookmark({ id: "b3", title: "Site 3", createdAt: new Date("2024-01-03T00:00:00.000Z") }),
+        makeBookmark({ id: "b4", title: "Site 4", createdAt: new Date("2024-01-04T00:00:00.000Z") }),
+        makeBookmark({ id: "b5", title: "Site 5", createdAt: new Date("2024-01-05T00:00:00.000Z") }),
+      ];
+
+      // Page 1: request take=2 -> return 3 items [b1, b2, b3] (b3 is lookahead)
+      mockPrisma.bookmark.findMany.mockResolvedValueOnce(allBookmarks.slice(0, 3));
+      const page1 = await service.getBookmarks(null, null, 2);
+      expect(page1.items).toHaveLength(2);
+      expect(page1.items.map((b) => b.id)).toEqual(["b1", "b2"]);
+      expect(page1.hasMore).toBe(true);
+      expect(page1.nextCursor).toBeDefined();
+      expect(page1.nextCursor).not.toBeNull();
+
+      // Page 2: request take=2 with page1 cursor -> return 3 items [b3, b4, b5] (b5 is lookahead)
+      mockPrisma.bookmark.findMany.mockResolvedValueOnce(allBookmarks.slice(2, 5));
+      const page2 = await service.getBookmarks(null, null, 2, page1.nextCursor ?? "");
+      expect(page2.items).toHaveLength(2);
+      expect(page2.items.map((b) => b.id)).toEqual(["b3", "b4"]);
+      expect(page2.hasMore).toBe(true);
+      expect(page2.nextCursor).toBeDefined();
+      expect(page2.nextCursor).not.toBeNull();
+
+      // Page 3: request take=2 with page2 cursor -> return 1 item [b5] (no lookahead, end of results)
+      mockPrisma.bookmark.findMany.mockResolvedValueOnce(allBookmarks.slice(4, 5));
+      const page3 = await service.getBookmarks(null, null, 2, page2.nextCursor ?? "");
+      expect(page3.items).toHaveLength(1);
+      expect(page3.items.map((b) => b.id)).toEqual(["b5"]);
+      expect(page3.hasMore).toBe(false);
+      expect(page3.nextCursor).toBeNull();
+
+      // Verify zero overlap across all pages
+      const collectedIds = [
+        ...page1.items.map((b) => b.id),
+        ...page2.items.map((b) => b.id),
+        ...page3.items.map((b) => b.id),
+      ];
+      expect(collectedIds).toEqual(["b1", "b2", "b3", "b4", "b5"]);
+      expect(new Set(collectedIds).size).toBe(5);
+    });
+
     it("throws for invalid cursor", async () => {
       await expect(
         service.getBookmarks(null, null, 10, "not-a-valid-cursor")

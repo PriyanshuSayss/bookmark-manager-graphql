@@ -15,8 +15,8 @@ describe("PostgreSQL Integration Test (Real Database)", () => {
         db: {
           url:
             process.env["TEST_DATABASE_URL"] ??
-            process.env["DATABASE_URL"] ??
-            "postgresql://postgres:postgres@localhost:5432/bookmarks?schema=public",
+            process.env["DATABASE_URL"]?.replace("/bookmarks?", "/bookmarks_test?") ??
+            "postgresql://postgres:postgres@localhost:5432/bookmarks_test?schema=public",
         },
       },
     });
