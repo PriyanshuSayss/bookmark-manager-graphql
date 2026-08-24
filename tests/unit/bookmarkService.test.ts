@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { GraphQLError } from "graphql";
 import { createBookmarkService } from "../../src/services/bookmarkService.js";
 import {
   createMockPrisma,
@@ -236,6 +235,7 @@ describe("BookmarkService", () => {
       expect(page1.items).toHaveLength(2);
       expect(page1.hasMore).toBe(true);
       expect(page1.nextCursor).toBeDefined();
+      expect(page1.nextCursor).not.toBeNull();
 
       // Second request: use cursor, return 1 item
       const page2Items = [
@@ -250,7 +250,7 @@ describe("BookmarkService", () => {
         null,
         null,
         2,
-        page1.nextCursor!
+        page1.nextCursor ?? ""
       );
       expect(page2.items).toHaveLength(1);
       expect(page2.hasMore).toBe(false);
