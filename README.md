@@ -69,7 +69,7 @@ Create a `.env` file in the root directory (or copy from `.env.example`):
 |---|---|---|
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://postgres:postgres@localhost:5432/bookmarks?schema=public` |
 | `PORT` | HTTP port for GraphQL Yoga | `4000` |
-| `TEST_DATABASE_URL` | *(Optional)* PostgreSQL URL for integration tests | `postgresql://postgres:postgres@localhost:5432/bookmarks?schema=public` |
+| `TEST_DATABASE_URL` | *(Optional)* PostgreSQL URL for integration tests | `postgresql://postgres:postgres@localhost:5432/bookmarks_test?schema=public` |
 
 ---
 
