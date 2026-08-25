@@ -139,5 +139,5 @@ describe("PostgreSQL Integration Test (Real Database)", () => {
       where: { id: bookmark1.id },
     });
     expect(checkBookmark).toBeNull();
-  });
+  }, 30000);
 });
