@@ -37,7 +37,7 @@ The **Bookmark Manager GraphQL API** allows users to organize bookmarks within f
 
 ```bash
 # 1. Clone the repository
-git clone <repository>
+git clone https://github.com/PriyanshuSayss/bookmark-manager-graphql.git
 cd bookmark-manager-graphql
 
 # 2. Start PostgreSQL container
@@ -76,7 +76,7 @@ Create a `.env` file in the root directory (or copy from `.env.example`):
 ## 5. Database Architecture
 
 - **PostgreSQL**: Runs locally via Docker Compose (`postgres:16-alpine`).
-- **Prisma Schema**: Defined in [`prisma/schema.prisma`](file:///prisma/schema.prisma) with two core models:
+- **Prisma Schema**: Defined in [`prisma/schema.prisma`](prisma/schema.prisma) with two core models:
   - `Folder`: `id` (UUID), `name`, `createdAt`, `bookmarks` (1:many relation)
   - `Bookmark`: `id` (UUID), `title`, `url`, `tags`, `folderId` (FK), `createdAt`
 - **Referential Integrity**: Cascading delete is configured on folder deletion.
