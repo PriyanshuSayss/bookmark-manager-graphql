@@ -12,7 +12,7 @@
     "lint": "bunx eslint .",
     "test": "bunx vitest run",
     "test:watch": "bunx vitest",
-    "test:integration": "bunx vitest run tests/integration",
+    "test:integration": "bunx vitest run --config vitest.integration.config.ts",
     "sanity": "bun run lint && bun run typecheck && bun run test"
   },
   "dependencies": {
